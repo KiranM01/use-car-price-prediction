@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Price Prediction</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- ======================== NAVBAR ======================== -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-gradient">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="fas fa-car me-2"></i>CarPrice
+            </a>
+            <span class="navbar-text text-muted ms-3">
+                Predict Your Car's Value with AI
+            </span>
+        </div>
+    </nav>
+
+    <!-- ======================== MAIN CONTENT ======================== -->
+    <div class="container mt-5 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Page Header -->
+                <div class="text-center mb-5">
+                    <h1 class="display-4 gradient-text mb-3">
+                        <i class="fas fa-chart-line"></i> Predict Your Car's Value
+                    </h1>
+                    <p class="lead text-muted">
+                        Get an accurate estimate of your car's selling price 
+                    </p>
+                </div>
+
+                <!-- Prediction Form -->
+                <div class="form-card">
+                    <form id="predictionForm">
+                        <!-- Company Selection -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="company" class="form-label">
+                                    <i class="fas fa-building"></i> Car Company
+                                </label>
+                                <select class="form-select form-control-lg" id="company" name="company" required>
+                                    <option value="">-- Select Company --</option>
+                                    {% for company in companies %}
+                                    <option value="{{ company }}">{{ company }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback">
+                                    Please select a car company.
+                                </div>
+                            </div>
+
+                            <!-- Model Selection -->
+                            <div class="col-md-6">
+                                <label for="model" class="form-label">
+                                    <i class="fas fa-list"></i> Car Model
+                                </label>
+                                <select class="form-select form-control-lg" id="model" name="model" required>
+                                    <option value="">-- Select Model --</option>
+                                </select>
+                                <div class="invalid-feedback">
+                                    Please select a car model.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Year Selection -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="year" class="form-label">
+                                    <i class="fas fa-calendar"></i> Year of Purchase
+                                </label>
+                                <input type="number" class="form-control form-control-lg" id="year" name="year" 
+                                       min="2000" max="2025" placeholder="2020" required>
+                                <small class="text-muted">Between 2000 and 2025</small>
+                                <div class="invalid-feedback">
+                                    Please enter a valid year.
+                                </div>
+                            </div>
+
+                            <!-- Fuel Type -->
+                            <div class="col-md-6">
+                                <label for="fuel_type" class="form-label">
+                                    <i class="fas fa-gas-pump"></i> Fuel Type
+                                </label>
+                                <select class="form-select form-control-lg" id="fuel_type" name="fuel_type" required>
+                                    <option value="">-- Select Fuel Type --</option>
+                                    {% for fuel in fuel_types %}
+                                    <option value="{{ fuel }}">{{ fuel }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback">
+                                    Please select a fuel type.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KMs Driven -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="kms_driven" class="form-label">
+                                    <i class="fas fa-tachometer-alt"></i> Kilometers Driven
+                                </label>
+                                <input type="number" class="form-control form-control-lg" id="kms_driven" name="kms_driven" 
+                                       min="0" placeholder="45000" required>
+                                <small class="text-muted">Enter total KMs driven</small>
+                                <div class="invalid-feedback">
+                                    Please enter a valid number.
+                                </div>
+                            </div>
+
+                            <!-- Transmission -->
+                            <div class="col-md-6">
+                                <label for="transmission" class="form-label">
+                                    <i class="fas fa-cogs"></i> Transmission Type
+                                </label>
+                                <select class="form-select form-control-lg" id="transmission" name="transmission" required>
+                                    <option value="">-- Select Transmission --</option>
+                                    {% for trans in transmissions %}
+                                    <option value="{{ trans }}">{{ trans }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback">
+                                    Please select a transmission type.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Owner Count -->
+                        <div class="row mb-5">
+                            <div class="col-md-6">
+                                <label for="owner" class="form-label">
+                                    <i class="fas fa-user"></i> Number of Owners
+                                </label>
+                                <select class="form-select form-control-lg" id="owner" name="owner" required>
+                                    <option value="">-- Select Owner Count --</option>
+                                    {% for own in owners %}
+                                    <option value="{{ own }}">{{ own }} Owner{{ "s" if own > 1 else "" }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback">
+                                    Please select owner count.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                <i class="fas fa-calculator"></i> Predict Price
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Loading Spinner -->
+                    <div id="loadingSpinner" class="text-center mt-4" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-3 text-muted">Calculating estimated price...</p>
+                    </div>
+
+                    <!-- Error Alert -->
+                    <div id="errorAlert" class="alert alert-danger alert-dismissible fade show mt-4" role="alert" style="display: none;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span id="errorMessage" style="margin-left: 0.5rem;"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+
+                <!-- Info Cards -->
+                <div class="row mt-5">
+                    <div class="col-md-4 mb-3">
+                        <div class="info-card">
+                            <i class="fas fa-robot"></i>
+                            <h5>AI-Powered</h5>
+                            <p>Advanced Machine Learning model</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="info-card">
+                            <i class="fas fa-zap"></i>
+                            <h5>Instant Results</h5>
+                            <p>Get predictions in seconds</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="info-card">
+                            <i class="fas fa-shield-alt"></i>
+                            <h5>Accurate</h5>
+                            <p>Trained on real market data</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== FOOTER ======================== -->
+    <footer class="bg-dark text-white py-5 mt-5 footer-animate" id="contact">
+        <div class="container">
+            <div class="row">
+                <!-- About Section -->
+                <div class="col-md-4 mb-4 mb-md-0 fade-in">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-car text-primary me-2"></i>CarPrice
+                    </h5>
+                    <p class="text-muted">
+                        AI-powered car price prediction platform providing accurate market estimates using machine learning.
+                    </p>
+                    <div class="social-links mt-3">
+                        <a href="#" class="text-white me-3 social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white me-3 social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white me-3 social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="text-white social-icon"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="fw-bold mb-3">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-muted">Home</a></li>
+                        <li><a href="#" class="text-muted">Privacy Policy</a></li>
+                        <li><a href="#" class="text-muted">Terms of Service</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Section -->
+                <div class="col-md-4 fade-in" style="animation-delay: 0.2s;">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-envelope text-primary me-2"></i>Contact Us</h5>
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-map-marker-alt me-2"></i>123 Tech Street, Innovation City
+                    </p>
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-phone me-2"></i>+1 (555) 123-4567
+                    </p>
+                    <p class="text-muted">
+                        <i class="fas fa-envelope me-2"></i>info@carprice.com
+                    </p>
+                </div>
+            </div>
+
+            <hr class="my-4 border-secondary">
+
+            <!-- Bottom Footer -->
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0 text-muted">
+                        <i class="fas fa-copyright me-2"></i>2025 CarPrice. All rights reserved.
+                    </p>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+                    <p class="mb-0 text-muted">
+                        Powered by <strong class="text-primary">AI & Machine Learning</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Data Store (Jinja2 Template) -->
+    <script type="application/json" id="carModelsData">
+        {{ car_models|tojson }}
+    </script>
+
+    <!-- Custom JS -->
+    <script>
+        // Store car models data
+        const carModels = JSON.parse(document.getElementById('carModelsData').textContent);
+
+        // Get form elements
+        const form = document.getElementById('predictionForm');
+        const companySelect = document.getElementById('company');
+        const modelSelect = document.getElementById('model');
+        const submitBtn = document.getElementById('submitBtn');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const errorAlert = document.getElementById('errorAlert');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // ========================
+        // EVENT LISTENERS
+        // ========================
+
+        // When company is selected, populate models
+        companySelect.addEventListener('change', function() {
+            const selectedCompany = this.value;
+            modelSelect.innerHTML = '<option value="">-- Select Model --</option>';
+            
+            if (selectedCompany && carModels[selectedCompany]) {
+                const models = carModels[selectedCompany];
+                models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    modelSelect.appendChild(option);
+                });
+            }
+        });
+
+        // Form submission
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Hide error alert if visible
+            errorAlert.style.display = 'none';
+
+            // Validate form
+            if (!form.checkValidity()) {
+                e.stopPropagation();
+                return;
+            }
+
+            // Collect form data
+            const formData = {
+                company: document.getElementById('company').value,
+                model: document.getElementById('model').value,
+                year: document.getElementById('year').value,
+                fuel_type: document.getElementById('fuel_type').value,
+                kms_driven: document.getElementById('kms_driven').value,
+                transmission: document.getElementById('transmission').value,
+                owner: document.getElementById('owner').value
+            };
+
+            // Show loading spinner
+            loadingSpinner.style.display = 'block';
+            submitBtn.disabled = true;
+
+            try {
+                // Send prediction request
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                // Hide loading spinner
+                loadingSpinner.style.display = 'none';
+
+                if (result.success) {
+                    // Store result and redirect to result page
+                    sessionStorage.setItem('predictionResult', JSON.stringify(result));
+                    window.location.href = '/result';
+                } else {
+                    // Show error message
+                    errorMessage.textContent = result.error || 'An error occurred during prediction.';
+                    errorAlert.style.display = 'block';
+                }
+            } catch (error) {
+                // Handle fetch error
+                console.error('Error:', error);
+                loadingSpinner.style.display = 'none';
+                errorMessage.textContent = 'Failed to connect to server. Please try again.';
+                errorAlert.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Prevent form submission with Enter key on select elements
+        form.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.target.tagName === 'SELECT') {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

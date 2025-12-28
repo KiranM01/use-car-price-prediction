@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result - Car Price Prediction</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- ======================== NAVBAR ======================== -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-gradient">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-car"></i> CarPrice
+            </a>
+            <span class="navbar-text text-white">
+                AI-Powered Car Price Prediction
+            </span>
+        </div>
+    </nav>
+
+    <!-- ======================== MAIN CONTENT ======================== -->
+    <div class="container mt-5 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <!-- Success Message -->
+                <div class="text-center mb-5">
+                    <div class="success-animation mb-4">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h1 class="display-4 gradient-text mb-3">
+                        Prediction Complete!
+                    </h1>
+                    <p class="lead text-muted">
+                        Here's your car's estimated market value
+                    </p>
+                </div>
+
+                <!-- Result Card -->
+                <div class="result-card">
+                    <!-- Predicted Price Box -->
+                    <div class="price-box">
+                        <div class="price-label">Estimated Selling Price</div>
+                        <div class="price-value" id="predictedPrice">
+                            ₹ 0
+                        </div>
+                        <div class="price-note">Based on Market Analysis</div>
+                    </div>
+
+                    <!-- Input Summary -->
+                    <div class="summary-section">
+                        <h5 class="mb-4">
+                            <i class="fas fa-info-circle"></i> Your Car Details
+                        </h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <div class="summary-label">Company</div>
+                                    <div class="summary-value" id="summaryCompany">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <div class="summary-label">Model</div>
+                                    <div class="summary-value" id="summaryModel">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <div class="summary-label">Year</div>
+                                    <div class="summary-value" id="summaryYear">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <div class="summary-label">Fuel Type</div>
+                                    <div class="summary-value" id="summaryFuel">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <div class="summary-label">KMs Driven</div>
+                                    <div class="summary-value" id="summaryKms">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <div class="summary-label">Transmission</div>
+                                    <div class="summary-value" id="summaryTransmission">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <div class="summary-label">Owner(s)</div>
+                                    <div class="summary-value" id="summaryOwner">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-grid gap-2 mt-5">
+                    <a href="/" class="btn btn-primary btn-lg">
+                        <i class="fas fa-arrow-left"></i> Predict Another Car
+                    </a>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="alert alert-info mt-4">
+                    <i class="fas fa-lightbulb"></i>
+                    <strong>Note:</strong> This prediction is an estimate based on machine learning analysis. 
+                    Actual prices may vary based on market conditions, car condition, and other factors.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== FOOTER ======================== -->
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <p class="mb-0">
+            <i class="fas fa-copyright"></i> 2025 Car Price Prediction. Powered by AI & Machine Learning.
+        </p>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script>
+        // Get prediction result from session storage
+        window.addEventListener('load', function() {
+            const resultJSON = sessionStorage.getItem('predictionResult');
+            
+            if (!resultJSON) {
+                // If no result, redirect to home
+                window.location.href = '/';
+                return;
+            }
+
+            const result = JSON.parse(resultJSON);
+            
+            // Display predicted price with animation
+            const priceElement = document.getElementById('predictedPrice');
+            const finalPrice = result.formatted_price;
+            
+            // Animate price display
+            let displayedPrice = 0;
+            const targetPrice = result.predicted_price;
+            const increment = targetPrice / 30;
+            
+            const animatePrice = () => {
+                if (displayedPrice < targetPrice) {
+                    displayedPrice += increment;
+                    priceElement.textContent = '₹ ' + Math.floor(displayedPrice).toLocaleString('en-IN');
+                    setTimeout(animatePrice, 30);
+                } else {
+                    priceElement.textContent = finalPrice;
+                }
+            };
+            
+            animatePrice();
+
+            // Display car details
+            const summary = result.input_summary;
+            document.getElementById('summaryCompany').textContent = summary.company;
+            document.getElementById('summaryModel').textContent = summary.model;
+            document.getElementById('summaryYear').textContent = summary.year;
+            document.getElementById('summaryFuel').textContent = summary.fuel_type;
+            document.getElementById('summaryKms').textContent = summary.kms_driven;
+            document.getElementById('summaryTransmission').textContent = summary.transmission;
+            document.getElementById('summaryOwner').textContent = summary.owner;
+
+            // Clear session storage after displaying
+            setTimeout(() => {
+                sessionStorage.removeItem('predictionResult');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
